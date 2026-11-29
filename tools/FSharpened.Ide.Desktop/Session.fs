@@ -12,6 +12,8 @@ open FSharpened.Ide.Host
 type Prefs =
     {
         Editor: EditorSettings
+        /// The overview of the file beside the editor.
+        Minimap: bool
         /// The last folders opened, most recent first (at most 8).
         Recent: string list
     }
@@ -21,6 +23,7 @@ module Prefs =
         { Editor =
             { Settings.defaults with
                 Theme = "dark" }
+          Minimap = true
           Recent = [] }
 
     let private maxRecent = 8
@@ -59,6 +62,7 @@ module Prefs =
             use doc = JsonDocument.Parse json
             let o = doc.RootElement
             let d = defaults.Editor
+            let d0 = defaults
 
             let editor =
                 Settings.sanitize
@@ -81,7 +85,9 @@ module Prefs =
                     |> List.truncate maxRecent
                 | _ -> []
 
-            { Editor = editor; Recent = recent }
+            { Editor = editor
+              Minimap = getBool o "minimap" d0.Minimap
+              Recent = recent }
         with _ ->
             defaults
 
@@ -98,6 +104,7 @@ module Prefs =
               "renderWhitespace", JBool e.RenderWhitespace
               "autoCloseBrackets", JBool e.AutoCloseBrackets
               "breadcrumbs", JBool e.Breadcrumbs
+              "minimap", JBool p.Minimap
               "recent", JArr [ for r in p.Recent -> JStr r ] ]
 
         Json.render (JObj fields)
@@ -119,6 +126,11 @@ type HostEnv(dataDir: string, shippedPacks: string) =
     /// The folder the app keeps settings, trust and the user's language packs in.
     member _.DataDir = dataDir
     member _.UserPacks = userPacks
+
+    /// The person's own keyboard shortcuts (VS Code's keybindings.json format) and snippet files.
+    member _.KeybindingsFile = Path.Combine(dataDir, "keybindings.json")
+
+    member _.UserSnippets = Path.Combine(dataDir, "snippets")
     member _.Trust = trust
     member _.Registry = registry
     member _.Box = box
