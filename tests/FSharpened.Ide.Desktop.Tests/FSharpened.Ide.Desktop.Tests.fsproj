@@ -21,6 +21,8 @@
     <Compile Include="GitWindowTests.fs" />
     <Compile Include="EditingWindowTests.fs" />
     <Compile Include="KeybindingWindowTests.fs" />
+    <Compile Include="PanesWindowTests.fs" />
+    <Compile Include="ImportWindowTests.fs" />
   </ItemGroup>
 
   <ItemGroup>

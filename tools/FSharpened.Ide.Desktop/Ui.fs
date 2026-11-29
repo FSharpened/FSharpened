@@ -74,6 +74,10 @@ type Ui(env: HostEnv) =
     /// Run when the active file changes or its language server becomes ready, and when its text has settled after an
     /// edit: for the features that read the server (outline) or git (the diff gutter).
     let onDocShown = List<OpenDoc -> unit>()
+    let onDocClosed = List<OpenDoc -> unit>()
+    let onPrefsApplied = List<unit -> unit>()
+    let mutable focusedDoc: (unit -> OpenDoc option) option = None
+    let mutable importFn: string -> unit = ignore
     let onSettled = List<OpenDoc -> unit>()
 
     let lspSessions = Dictionary<string, LspSession>()
@@ -535,6 +539,30 @@ type Ui(env: HostEnv) =
     member _.LspDiagnostics = lspDiagnostics
     member _.LspRaw = lspRaw
     member _.OnDocShown = onDocShown
+
+    /// Called when a file's tab is closed (the split editor lets go of a file that is gone).
+    member _.OnDocClosed = onDocClosed
+
+    /// Called after the editor preferences were applied (the split editor follows them).
+    member _.OnPrefsApplied = onPrefsApplied
+
+    /// The file the keyboard is in: the split editor's when it has the focus, else the active tab's.
+    member _.FocusedDoc =
+        match focusedDoc with
+        | Some f ->
+            match f () with
+            | Some d -> Some d
+            | None -> active
+        | None -> active
+
+    member _.SetFocusedDoc(f: unit -> OpenDoc option) = focusedDoc <- Some f
+
+    /// Runs an import of the person's VS Code files ("settings" or "keybindings"): set by the import feature.
+    member _.ImportFn
+        with get () = importFn
+        and set v = importFn <- v
+
+    member _.PackRegistry = packRegistry
     member _.OnSettled = onSettled
     member _.LspFailed = lspFailed
     member _.LspSessions = lspSessions

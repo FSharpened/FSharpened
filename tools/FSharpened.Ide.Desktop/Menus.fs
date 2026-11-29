@@ -127,6 +127,10 @@ type Menus(ui: Ui, appearance: Appearance, sidebarViews: SidebarViews, folderSes
               item "close-tab"
               item "close-folder"
               Separator()
+              item "keybindings"
+              item "import-vscode-settings"
+              item "import-vscode-keybindings"
+              Separator()
               menuItem "Exit" "Alt+F4" (fun () -> window.Close()) ]
 
         top
@@ -164,7 +168,12 @@ type Menus(ui: Ui, appearance: Appearance, sidebarViews: SidebarViews, folderSes
               item "wrap"
               item "whitespace"
               item "line-numbers"
-              item "breadcrumbs" ]
+              item "breadcrumbs"
+              item "toggle-minimap"
+              Separator()
+              item "split-right"
+              item "split-down"
+              item "close-split" ]
 
         top
             "_Run"

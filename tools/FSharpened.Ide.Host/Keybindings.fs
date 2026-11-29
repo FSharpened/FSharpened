@@ -245,7 +245,8 @@ module Keybindings =
           b "ctrl+alt+up" "cursor-above"
           b "ctrl+d" "select-next-match"
           b "ctrl+shift+l" "select-all-matches"
-          b "ctrl+alt+k" "keybindings" ]
+          b "ctrl+alt+k" "keybindings"
+          b "ctrl+backslash" "split-right" ]
 
     /// The command a chord runs now: the last binding that matches (the person's come after the shipped ones), the
     /// ones for the editor only while it has the keyboard.
@@ -334,8 +335,8 @@ module Keybindings =
         with :? JsonException as e ->
             [], [ "keybindings.json is not valid JSON: " + e.Message ]
 
-    /// The shipped table with the person's entries laid over it, in order.
-    let build (user: UserEntry list) : Binding list =
+    /// A table with some entries laid over it, in order.
+    let apply (table: Binding list) (user: UserEntry list) : Binding list =
         let step (table: Binding list) (e: UserEntry) =
             if e.Remove then
                 table
@@ -351,7 +352,10 @@ module Keybindings =
                       Command = e.Command
                       When = e.When } ]
 
-        user |> List.fold step defaults
+        user |> List.fold step table
+
+    /// The shipped table with the person's entries laid over it, in order.
+    let build (user: UserEntry list) : Binding list = apply defaults user
 
     /// Takes every chord of a command away.
     let unbind (table: Binding list) (command: string) : Binding list =
@@ -406,9 +410,14 @@ module Keybindings =
 
         removed @ added
 
+    // "+" is written as it is, not as +, so the file stays readable and editable by hand
+    let private quoteOptions =
+        JsonSerializerOptions(Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping)
+
     /// The file's text for some entries.
     let render (entries: UserEntry list) : string =
-        let q (s: string) = JsonSerializer.Serialize s
+        let q (s: string) =
+            JsonSerializer.Serialize(s, quoteOptions)
 
         let line (e: UserEntry) =
             let whenPart =

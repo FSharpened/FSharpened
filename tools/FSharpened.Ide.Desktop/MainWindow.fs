@@ -48,6 +48,7 @@ type Shell(env: HostEnv) =
         ServerFeatures(ui, appearance, statusBar, languageServers, runPanel, renameFeature)
 
     let editorFeatures = EditorFeatures(ui)
+    let panes = EditorPanes(ui, appearance)
 
     let debugPanel =
         DebugPanel(ui, appearance, languageServers, editorTabs, renameFeature)
@@ -70,6 +71,7 @@ type Shell(env: HostEnv) =
             renameFeature,
             serverFeatures,
             editorFeatures,
+            panes,
             gitFeature,
             debugPanel,
             explorer,
@@ -78,6 +80,7 @@ type Shell(env: HostEnv) =
         )
 
     let keybindings = KeybindingsFeature(ui, commands)
+    let vsCodeImport = VsCodeImportFeature(ui, appearance, commands, keybindings)
     let commandPalette = CommandPalette(ui, commands, editorFeatures)
     let menus = Menus(ui, appearance, sidebarViews, folderSession, commands)
 
@@ -88,6 +91,7 @@ type Shell(env: HostEnv) =
             problems,
             hoverPanel,
             editorTabs,
+            panes,
             runPanel,
             debugPanel,
             folderSession,
@@ -182,6 +186,12 @@ type Shell(env: HostEnv) =
 
     /// Several cursors and snippets, for the tests and the screenshot switches.
     member _.Editing = editorFeatures
+
+    /// The split editor, its minimaps and their commands, for the tests.
+    member _.Panes = panes
+
+    /// Importing the person's VS Code settings and shortcuts (for the tests).
+    member _.VsCodeImport = vsCodeImport
 
     /// The person's shortcuts: their file, the view, and changing one (for the tests).
     member _.Keybindings = keybindings

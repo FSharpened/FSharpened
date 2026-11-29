@@ -39,6 +39,7 @@ type Commands
         renameFeature: RenameFeature,
         serverFeatures: ServerFeatures,
         editorFeatures: EditorFeatures,
+        panes: EditorPanes,
         gitFeature: GitFeature,
         debugPanel: DebugPanel,
         explorer: Explorer,
@@ -124,7 +125,7 @@ type Commands
             Title = "File: Save"
             Run =
               (fun () ->
-                  ui.Active
+                  ui.FocusedDoc
                   |> Option.iter (fun d ->
                       saveDoc d |> ignore
                       rebuildTabs ())) }
@@ -271,6 +272,24 @@ type Commands
 
                   window.Launcher.LaunchDirectoryInfoAsync(DirectoryInfo env.UserSnippets)
                   |> ignore) }
+          { Id = "split-right"
+            Title = "View: Split Editor Right"
+            Run = (fun () -> panes.SplitActive SplitRight) }
+          { Id = "split-down"
+            Title = "View: Split Editor Down"
+            Run = (fun () -> panes.SplitActive SplitBelow) }
+          { Id = "close-split"
+            Title = "View: Close Split Editor"
+            Run = panes.CloseSplit }
+          { Id = "toggle-minimap"
+            Title = "View: Toggle Minimap"
+            Run = panes.ToggleMinimap }
+          { Id = "import-vscode-settings"
+            Title = "Preferences: Import VS Code Settings…"
+            Run = (fun () -> ui.ImportFn "settings") }
+          { Id = "import-vscode-keybindings"
+            Title = "Preferences: Import VS Code Keyboard Shortcuts…"
+            Run = (fun () -> ui.ImportFn "keybindings") }
           { Id = "keybindings"
             Title = "Preferences: Keyboard Shortcuts"
             Run = (fun () -> showSidebar "keys") }

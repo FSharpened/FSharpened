@@ -21,6 +21,7 @@
     <Compile Include="TerminalView.fs" />
     <Compile Include="Dialogs.fs" />
     <Compile Include="Gutter.fs" />
+    <Compile Include="MinimapView.fs" />
     <Compile Include="GitGutter.fs" />
     <Compile Include="Model.fs" />
     <Compile Include="Decisions.fs" />
@@ -45,12 +46,14 @@
     <Compile Include="MultiCursorFeature.fs" />
     <Compile Include="SnippetFeature.fs" />
     <Compile Include="EditorFeatures.fs" />
+    <Compile Include="EditorPanes.fs" />
     <Compile Include="DebugPanel.fs" />
     <Compile Include="Explorer.fs" />
     <Compile Include="SidebarViews.fs" />
     <Compile Include="FolderSession.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="KeybindingsFeature.fs" />
+    <Compile Include="VsCodeImportFeature.fs" />
     <Compile Include="CommandPalette.fs" />
     <Compile Include="Menus.fs" />
     <Compile Include="Layout.fs" />

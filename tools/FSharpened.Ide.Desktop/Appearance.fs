@@ -82,21 +82,23 @@ type Appearance(ui: Ui) =
         termView.SetFont(monoFont, float (max 8 (e.FontSize - 1)))
         crumbs.IsVisible <- e.Breadcrumbs
 
+        for h in ui.OnPrefsApplied do
+            h ()
+
     let savePrefs () = env.SavePrefs ui.Prefs
+
+    /// The TextMate scope that colours a file, or null when there is none.
+    let scopeFor (doc: OpenDoc) : string =
+        match doc.Pack with
+        | Some p when p.Scope <> "" -> p.Scope
+        | _ ->
+            let scope = registryOptions.GetScopeByExtension(Path.GetExtension doc.Rel)
+            if String.IsNullOrEmpty scope then null else scope
 
     let applyGrammar (d: OpenDoc option) =
         try
             match d with
-            | Some(doc: OpenDoc) when
-                (match doc.Pack with
-                 | Some p -> p.Scope <> ""
-                 | None -> false)
-                ->
-                textMate.SetGrammar doc.Pack.Value.Scope
-            | Some doc ->
-                let ext = Path.GetExtension doc.Rel
-                let scope = registryOptions.GetScopeByExtension ext
-                textMate.SetGrammar(if String.IsNullOrEmpty scope then null else scope)
+            | Some doc -> textMate.SetGrammar(scopeFor doc)
             | None -> textMate.SetGrammar null
         with _ ->
             ()
@@ -136,6 +138,7 @@ type Appearance(ui: Ui) =
 
     member _.ApplyEditorPrefs = applyEditorPrefs
     member _.ApplyGrammar = applyGrammar
+    member _.ScopeFor = scopeFor
     member _.ApplyTheme = applyTheme
     member _.PackFor = packFor
     member _.RootName = rootName

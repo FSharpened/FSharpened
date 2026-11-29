@@ -254,3 +254,7 @@ type KeybindingsFeature(ui: Ui, commands: Commands) =
         save (Keybindings.unbind ui.Bindings id) |> ignore
 
     member _.ResetAll = resetAll
+
+    /// Lays imported lines over the shortcuts now in force and writes the file. False when it could not be written.
+    member _.Import(entries: UserEntry list) : bool =
+        save (Keybindings.apply ui.Bindings entries)

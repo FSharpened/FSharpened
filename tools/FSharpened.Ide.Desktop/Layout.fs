@@ -36,6 +36,7 @@ type Layout
         problems: Problems,
         hoverPanel: HoverPanel,
         editorTabs: EditorTabs,
+        panes: EditorPanes,
         runPanel: RunPanel,
         debugPanel: DebugPanel,
         folderSession: FolderSession,
@@ -231,7 +232,7 @@ type Layout
         themed (fun r -> editorHost.Background <- r.EditorBg)
 
         // the focus ring (keys only) round the editor
-        let editorRing = Border(Child = editorHost) |> Access.focusRing
+        let editorRing = Border(Child = panes.Build editorHost) |> Access.focusRing
         themed (fun r -> editorRing.BorderBrush <- r.Accent)
 
         let editorColumn = DockPanel()

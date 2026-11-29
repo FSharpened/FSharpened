@@ -24,6 +24,8 @@
     <Compile Include="CursorTests.fs" />
     <Compile Include="KeybindingTests.fs" />
     <Compile Include="SnippetTests.fs" />
+    <Compile Include="VsCodeImportTests.fs" />
+    <Compile Include="MinimapTests.fs" />
   </ItemGroup>
 
   <ItemGroup>

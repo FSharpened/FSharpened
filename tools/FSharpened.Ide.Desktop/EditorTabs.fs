@@ -220,6 +220,9 @@ type EditorTabs
         let index = docs.IndexOf d
         docs.Remove d |> ignore
 
+        for h in ui.OnDocClosed do
+            h d
+
         match ui.Root, sessionOf d with
         | Some r, Some s when d.LspOpen ->
             s.Client.DidClose(Path.Combine(r, d.Rel.Replace('/', Path.DirectorySeparatorChar)))

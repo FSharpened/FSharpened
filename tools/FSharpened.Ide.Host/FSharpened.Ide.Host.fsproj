@@ -29,6 +29,8 @@
     <Compile Include="Cursors.fs" />
     <Compile Include="Keybindings.fs" />
     <Compile Include="SnippetExpand.fs" />
+    <Compile Include="VsCodeImport.fs" />
+    <Compile Include="Minimap.fs" />
     <Compile Include="Dap.fs" />
     <Compile Include="Interpret.fs" />
     <Compile Include="Runner.fs" />
