@@ -60,7 +60,7 @@ Python >= 3.10; git state; `dotnet` found and SDK >= the `global.json` pin (the 
 - **Crash safety**: a stage that raises is a failed stage; per-stage timeouts; a single-run lock with stale-PID detection.
 - **Artifacts** in `.fsharpened/ci/runs/<timestamp>/`: per-stage logs, `summary.json`, `report.md`, trx results, the AOT binary. The last 15 runs are kept.
 - **History and regression warning**: `.fsharpened/ci/history.jsonl` (with what triggered each run); a passing stage more than 1.5x its recent median is flagged. `history` lists recent runs, `status` shows the last one in detail.
-- **Honest platform coverage**: every report states which of the six RIDs this run verified (the host) and which are only covered by the GitHub matrix. A local pass never claims cross-platform parity.
+- **Honest platform coverage**: every report states which of the six RIDs this run verified (the host) and which are covered only by CI (win-x64 and linux-x64 test, the other four are cross-published build-only). A local pass never claims cross-platform parity.
 
 ## Automation
 - **Hooks.** `install-hooks` sets `core.hooksPath` to `tools/ci/hooks` (version-controlled): `pre-commit` runs `fast`, `pre-push` runs `full`; a push that only deletes a remote branch runs nothing. Bypass once with `--no-verify`; CI still gates the merge.
@@ -72,7 +72,13 @@ Python >= 3.10; git state; `dotnet` found and SDK >= the `global.json` pin (the 
 `run --profile release` builds from scratch, packs, runs the native binary, and writes the bundle described under `bundle`. `verify [DIR]` re-hashes every file against `SHA256SUMS`, fails on a changed, missing or extra file, checks the provenance lists the same files and says `published: false` (`--strict-head` also requires the bundle to be built from HEAD). **There is no publish command**: a person reviews the bundle and uploads it (AGENTS.md: never publish a package or model artifact without human approval). Only the host RID is built and verified locally; the bundle's provenance says so.
 
 ## GitHub Actions
-`.github/workflows/ci.yml` runs `fsh_ci.py run --profile full --ci --require-aot --require-rust` on `win-x64`, `win-arm64` (experimental), `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, uploads each run's logs and writes `report.md` to the job summary. `ide.yml`, `hub.yml` and `site.yml` run the JavaScript checks that `--profile all` runs locally through the `web`, `gateway`, `hub` and `site` stages.
+Self-hosted runners only (project policy: GitHub-hosted runners are blocked by billing). Every job carries `if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository`, so a fork's pull request never runs on the maintainer's machine, and no workflow uses `pull_request_target`.
+
+`.github/workflows/ci.yml` has two jobs:
+- `matrix` runs `fsh_ci.py run --profile full --ci --require-aot --require-rust --jobs 2` on `win-x64` (`[self-hosted, Windows, X64, msvc]`: NativeAOT and the Rust crate need the MSVC linker) and `linux-x64` (`[self-hosted, Linux, X64]`), uploads each run's logs and writes `report.md` to the job summary.
+- `cross-build` publishes the CLI (`dotnet publish tools/FSharpened.Cli -r <rid> -p:PublishAot=false`) for `win-arm64`, `linux-arm64`, `osx-x64` and `osx-arm64` on the Linux x64 runner. It is build-only (`continue-on-error: true`, named as such): it proves the CLI still compiles and publishes for those RIDs, not that it runs or passes tests there, since no self-hosted runner here can execute them. Before this change those four RIDs ran the full pipeline on GitHub-hosted runners; macOS CI is dropped on purpose.
+
+`ide.yml`, `hub.yml`, `site.yml` and `docs-drift.yml` run the JavaScript and documentation checks on `[self-hosted, Linux, X64]`; `--profile all` runs the same checks locally through the `web`, `gateway`, `hub` and `site` stages.
 
 ## Extending
 Add a function returning `Result`, register it in `STAGES` (deps, cache inputs, exclusivity), add it to the profiles, add a self-test (`tools/ci/test_fsh_ci.py` checks every profile stage has its dependencies, the graph is acyclic and `full` still matches `ci.yml`), update this page. Pure logic that decides something (the governor, failure classification, lazy planning) belongs in `fsh_runtime.py` with a table test, not inside a stage.

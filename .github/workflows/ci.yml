@@ -2,6 +2,8 @@ name: ci
 # Same pipeline as a developer runs locally: python tools/ci/fsh_ci.py run --profile full
 # (preflight, docs-drift, runner self-tests, Fantomas, restore, strict build, tests, per-RID NativeAOT publish + run,
 # Rust reference crate).
+# Runners: self-hosted only (GitHub-hosted runners are blocked by billing). win-x64 and linux-x64 build and test; the other four
+# RIDs are cross-published on the Linux x64 runner as a build-only check (a self-hosted x64 runner cannot run arm64 or macOS).
 on:
   pull_request:
   push:
@@ -18,19 +20,16 @@ permissions:
 jobs:
   matrix:
     name: ${{ matrix.rid }}
-    runs-on: ${{ matrix.runner }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(matrix.runner) }}
     timeout-minutes: 45
-    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { rid: win-x64,     runner: windows-latest,   experimental: false }
-          - { rid: win-arm64,   runner: windows-11-arm,   experimental: true }   # AOT toolchain on arm64 runners unverified
-          - { rid: linux-x64,   runner: ubuntu-latest,    experimental: false }
-          - { rid: linux-arm64, runner: ubuntu-24.04-arm, experimental: false }
-          - { rid: osx-x64,     runner: macos-15-intel,   experimental: false }
-          - { rid: osx-arm64,   runner: macos-latest,     experimental: false }
+          # win-x64 runs NativeAOT and the Rust crate, which need the MSVC linker: hence the msvc label.
+          - { rid: win-x64,   runner: '["self-hosted","Windows","X64","msvc"]' }
+          - { rid: linux-x64, runner: '["self-hosted","Linux","X64"]' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -68,3 +67,23 @@ jobs:
           name: fsh-ci-${{ matrix.rid }}
           path: .fsharpened/ci/runs/**
           retention-days: 14
+
+  cross-build:
+    name: ${{ matrix.rid }} (build-only, cross-published)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 30
+    # Nothing here can run these binaries, so this proves only that the CLI still compiles and publishes for the RID
+    # (not NativeAOT, which does not cross-compile). Not a substitute for the tests above.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [win-arm64, linux-arm64, osx-x64, osx-arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Publish the CLI for ${{ matrix.rid }} (no tests, no NativeAOT)
+        run: dotnet publish tools/FSharpened.Cli -c Release -r ${{ matrix.rid }} -p:PublishAot=false -p:CI=true -nologo -o artifacts/cross/${{ matrix.rid }}
