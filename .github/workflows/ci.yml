@@ -22,7 +22,8 @@ jobs:
     name: ${{ matrix.rid }}
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ${{ fromJSON(matrix.runner) }}
-    timeout-minutes: 45
+    # The first msvc job installs the VS Build Tools C++ layout into a fresh Windows Sandbox, which takes a long time.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -41,12 +42,14 @@ jobs:
         with:
           python-version: '3.11'
       - name: Rust toolchain (stable, with rustfmt and clippy)
-        # Interop.Rust (ADR-0019) needs cargo on every RID. GitHub's runner images ship rustup; this pins the
-        # channel and components without a third-party action. A runner with no rustup fails here, loudly.
+        # Interop.Rust (ADR-0019) needs cargo on every RID. Pinned to a commit of dtolnay/rust-toolchain@stable.
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - name: Rust versions
         shell: bash
         run: |
-          rustup toolchain install stable --profile minimal --component rustfmt --component clippy --no-self-update
-          rustup default stable
           cargo --version
           rustc -vV
       - name: fsh-ci (full profile, NativeAOT and Rust required)
