@@ -364,7 +364,13 @@ let ``the terminal and the editor are ringed when the keyboard focus enters them
         s.OpenFolder()
         s.Shell.OpenFile("src/app.fs", 0, 0)
         let editor = find<AvaloniaEdit.TextEditor> s.Window "code-editor"
-        let ring = editor.Parent.Parent :?> Border
+        // the ring is the first border above the editor (the minimap and split panes sit between them)
+        let ring =
+            editor.GetVisualAncestors()
+            |> Seq.pick (function
+                | :? Border as b -> Some b
+                | _ -> None)
+
         // the focus is somewhere else first
         (find<TreeView> s.Window "folder-tree").Focus() |> ignore
         pump 20
