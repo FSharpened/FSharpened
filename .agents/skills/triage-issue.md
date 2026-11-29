@@ -17,4 +17,4 @@ Triage an incoming issue per `.github/repo-policy.md`.
 
 ## Done when
 
-CI is green on all six RIDs, docs-drift passes, and the Reviewer persona has signed off.
+CI is green (win-x64 and linux-x64 tested, the other four RIDs cross-published build-only), docs-drift passes, and the Reviewer persona has signed off.

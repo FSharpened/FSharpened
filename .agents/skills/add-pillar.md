@@ -14,9 +14,9 @@ Add a pillar in the non-negotiable order that prevents architectural drift.
 3. Run `python tools/scripts/scaffold.py` to create the project, docs and skill stubs.
 4. Write the canonical doc `docs/packages/<Id>.md`, including a 'what it does not do' section.
 5. Write contract tests before implementation.
-6. Implement; wire into the six-RID CI matrix and the AOT lane.
+6. Implement; wire into the CI matrix (win-x64 and linux-x64 test; the other RIDs are build-only) and the AOT lane.
 7. Run `update-docs-map`; flip the ADR to Accepted via human approval.
 
 ## Done when
 
-CI is green on all six RIDs, docs-drift passes, and the Reviewer persona has signed off.
+CI is green (win-x64 and linux-x64 tested, the other four RIDs cross-published build-only), docs-drift passes, and the Reviewer persona has signed off.

@@ -687,7 +687,7 @@ _Skeleton: API surface is not yet defined._ When it is, list every public module
 
 def skill_doc(name, description, steps, done=None):
     steps_md = "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
-    done_md = done or "CI is green on all six RIDs, docs-drift passes, and the Reviewer persona has signed off."
+    done_md = done or "CI is green (win-x64 and linux-x64 tested, the other four RIDs cross-published build-only), docs-drift passes, and the Reviewer persona has signed off."
     return f"""---
 name: {name}
 description: {description}
@@ -741,7 +741,7 @@ CORE_SKILLS = {
         "Run `python tools/scripts/scaffold.py` to create the project, docs and skill stubs.",
         "Write the canonical doc `docs/packages/<Id>.md`, including a 'what it does not do' section.",
         "Write contract tests before implementation.",
-        "Implement; wire into the six-RID CI matrix and the AOT lane.",
+        "Implement; wire into the CI matrix (win-x64 and linux-x64 test; the other RIDs are build-only) and the AOT lane.",
         "Run `update-docs-map`; flip the ADR to Accepted via human approval.",
     ]),
     "update-docs-map": ("Keep `docs/README.md` the single routing contract.", [
