@@ -66,10 +66,11 @@ PR #9 (`fix/aot-advisory-owner` into `main`) is green on all checks and waits fo
 
 **Merge order:** #9 first. #17 supersedes #11, #12 and #13 (merge #17, close those three). #19 is built on #17. #16, #18, #14 and #15 are independent. macOS checks are red on #16 to #19 and are deliberately ignored (macOS is deferred).
 
-**Paused with uncommitted work, resume with `SendMessage` to the session:**
-- `web-ide-depth` (`local_a5a46795-609a-470c-a473-0e271a1745c6`, worktree `.claude/worktrees/web-ide-depth-ea416e`): live diagnostics as you type, a Problems list and ADR-0025 "ide-live-check" (`ide/web/src/livecheck.js`, `ide/e2e/tests/live.spec.mjs`), mocked backend only. Not built to completion, not tested, not committed.
-- `desktop-lsp-git` (`local_0c9398d8-546d-4211-ad4f-35062b573aef`, worktree `.claude/worktrees/desktop-lsp-git-d5a1d9`): split editors, minimap and VS Code settings and keybindings import. Not complete, not committed. When PR #17's fixes land it should merge `claude/desktop-foundation-527b95`.
-- Note: two branches use the number ADR-0025 (the VS Code extension and live check); renumber one when merging.
+**Finished after the pause (2026-11-28 and 2026-11-29):**
+- PR #16 gained opt-in live diagnostics (`986e4e3`, ADR-0025 "ide-live-check"; mocked gateway only, full local CI green on win-x64).
+- PR #19 gained split editors, a minimap and the VS Code settings and shortcuts import (`e7d3798`), with the #17 CI fixes merged in (732 tests on win-x64; the other platforms were not run from there).
+- Two branches use the number ADR-0025 (the VS Code extension and live check); renumber one when merging.
+- PR #22 moves every workflow to self-hosted runners (win-x64 and linux-x64 test; the other four RIDs are cross-published build-only; macOS CI dropped) and updates `AGENTS.md`. It merges when green on the sandbox runners, which are not live yet.
 
 **Known gaps:** the desktop IDE has not been run by hand on Linux (WSL was unresponsive); win-arm64 and linux are covered only by CI; no installer signing or auto-update; the debugger was tested against a fake adapter; Windows commit headroom is about 2 GB while unrelated `llama-server` processes run (`fsh_ci.py doctor` explains).
 
